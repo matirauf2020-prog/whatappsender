@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PV WhatsApp Campaign Tool</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);min-height:100vh;padding:2rem}
+    .container{max-width:860px;margin:0 auto}
+    .header{background:linear-gradient(135deg,#065F46,#10B981);color:white;border-radius:1.25rem;padding:2rem;margin-bottom:1.5rem;text-align:center}
+    .header h1{font-size:1.75rem;font-weight:800;margin-bottom:0.25rem}
+    .header p{opacity:0.8;font-size:0.9rem}
+    .card{background:white;border-radius:1.25rem;padding:1.75rem;margin-bottom:1.25rem;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid #D1FAE5}
+    .card h2{font-size:1rem;font-weight:700;margin-bottom:1.25rem;color:#065F46;display:flex;align-items:center;gap:0.5rem}
+    .form-group{margin-bottom:1rem}
+    label{display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:0.375rem;text-transform:uppercase;letter-spacing:0.04em}
+    input,textarea,select{width:100%;border:1.5px solid #D1D5DB;border-radius:0.625rem;padding:0.625rem 0.875rem;font-size:0.875rem;font-family:inherit;outline:none;transition:border-color 0.2s}
+    input:focus,textarea:focus,select:focus{border-color:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,0.08)}
+    textarea{resize:vertical;min-height:220px;line-height:1.6}
+    .file-drop{border:2px dashed #6EE7B7;border-radius:0.875rem;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;background:#F0FDF4}
+    .file-drop:hover,.file-drop.drag{border-color:#10B981;background:#ECFDF5}
+    .file-drop .icon{font-size:2.5rem;margin-bottom:0.5rem}
+    .file-drop p{color:#6B7280;font-size:0.875rem}
+    .file-drop strong{color:#065F46}
+    #csv-input{display:none}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.9rem 2rem;border-radius:0.75rem;font-weight:700;font-size:1rem;cursor:pointer;border:none;transition:all 0.2s;font-family:inherit;width:100%}
+    .btn-primary{background:linear-gradient(135deg,#065F46,#10B981);color:white}
+    .btn-primary:hover{opacity:0.92;transform:translateY(-1px)}
+    .btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .btn-outline{background:white;color:#065F46;border:2px solid #10B981;padding:0.65rem 1.5rem;width:auto}
+    .btn-outline:hover{background:#ECFDF5}
+    .note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:0.75rem;padding:1rem;font-size:0.85rem;color:#92400E;line-height:1.7;margin-bottom:1rem}
+    .note strong{color:#B45309}
+    .progress-box{background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:1rem;padding:1.25rem;display:none;margin-top:1.25rem}
+    .progress-bar-wrap{background:#E2E8F0;border-radius:9999px;height:10px;margin:1rem 0}
+    .progress-bar{background:linear-gradient(90deg,#065F46,#10B981);height:100%;border-radius:9999px;width:0%;transition:width 0.3s}
+    .log{height:220px;overflow-y:auto;background:#1e293b;color:#A7F3D0;font-family:'Courier New',monospace;font-size:0.75rem;border-radius:0.625rem;padding:0.875rem;margin-top:0.75rem;line-height:1.7}
+    .log .sent{color:#4ADE80}
+    .log .failed{color:#F87171}
+    .log .skip{color:#FCD34D}
+    .log .info{color:#E2E8F0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-top:0.875rem}
+    .stat{background:white;border:1px solid #E2E8F0;border-radius:0.625rem;padding:0.75rem;text-align:center}
+    .stat-val{font-size:1.5rem;font-weight:900}
+    .stat-lbl{font-size:0.7rem;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em}
+    .tag{display:inline-block;background:#D1FAE5;color:#065F46;font-size:0.7rem;font-weight:700;padding:0.2rem 0.5rem;border-radius:0.375rem;margin:0.15rem}
+    .status-badge{display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.8rem;border-radius:2rem;font-size:0.75rem;font-weight:700;margin-left:auto}
+    .status-badge.offline{background:#FEE2E2;color:#991B1B}
+    .status-badge.waiting{background:#FEF3C7;color:#92400E}
+    .status-badge.online{background:#D1FAE5;color:#065F46}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+    .delay-row{display:flex;align-items:center;gap:1rem;background:#F0FDF4;border:1px solid #D1FAE5;border-radius:0.625rem;padding:0.75rem 1rem;font-size:0.85rem}
+    .delay-row input{width:80px;text-align:center}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem">📱 ☀️</div>
+    <h1>PV WhatsApp Campaign Tool</h1>
+    <p>Upload a CSV file → Automatically send personalized WhatsApp messages to all contacts</p>
+    <p style="margin-top:0.5rem;font-size:0.8rem;opacity:0.7">Muhammad Muti-ur-Rauf | Solar PV Design Expert | Pakistan</p>
+  </div>
+
+  <!-- Step 1: WhatsApp Launch -->
+  <div class="card">
+    <div style="display:flex;align-items:center;margin-bottom:1.25rem">
+      <h2 style="margin:0">🟢 Step 1 — Connect WhatsApp</h2>
+      <div id="wa-status" class="status-badge offline"><div class="status-dot"></div><span>Browser Offline</span></div>
+    </div>
+    
+    <div class="note">
+      <strong>How this works:</strong><br>
+      1. Click the button below. A Chrome browser will open.<br>
+      2. Scan the WhatsApp Web QR code with your phone (just like linking a new device).<br>
+      3. Wait for your chats to load.
+    </div>
+
+    <div style="display:flex;gap:1rem">
+      <button class="btn btn-outline" id="launchBtn" onclick="launchWA()">
+        🌐 Open WhatsApp Web
+      </button>
+      <button class="btn btn-outline" style="color:#DC2626;border-color:#FCA5A5" id="closeBtn" onclick="closeWA()" style="display:none">
+        🔌 Close Connection
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 2: CSV Upload -->
+  <div class="card">
+    <h2>📂 Step 2 — Upload Contact CSV</h2>
+    <div class="file-drop" id="drop-zone" onclick="document.getElementById('csv-input').click()">
+      <div class="icon">📋</div>
+      <p><strong>Click to upload</strong> or drag &amp; drop your CSV file here</p>
+      <p id="file-status" style="margin-top:0.5rem;color:#065F46;font-weight:600"></p>
+      <div style="margin-top:1rem">
+        <p style="font-size:0.75rem;color:#9CA3AF">Required CSV columns (any combination):</p>
+        <div style="margin-top:0.375rem">
+          <span class="tag">phone</span><span class="tag">whatsapp</span><span class="tag">number</span>
+          <span class="tag">name</span><span class="tag">company</span>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="csv-input" accept=".csv"/>
+  </div>
+
+  <!-- Step 3: Message Content -->
+  <div class="card">
+    <h2>💬 Step 3 — Message Content</h2>
+    <div class="note">
+      Format text using WhatsApp markdown: *<b>bold</b>*, _<i>italic</i>_
+    </div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Message Body (supports <span class="tag">{name}</span> <span class="tag">{company}</span> <span class="tag">{phone}</span> placeholders)</label>
+      <textarea id="messageTemplate">Hello {name}! 🌞
+
+I'm Muhammad Muti-ur-Rauf, a professional *Solar PV Designer* from Pakistan.
+
+I specialize in:
+🏭 Industrial Solar (100kW – 4MW+)
+🏢 Commercial Solar (Hotels, Hospitals, Offices)
+🏠 Residential Solar Systems
+
+I have completed *49+ solar projects* with full PVsyst simulations and SketchUp 3D layouts.
+
+📁 *View my portfolio:*
+https://matirauf2020-prog.github.io/mati/projects.html
+
+If *{company}* needs a professional solar PV design, I offer a *free consultation*. Feel free to reply here! 
+
+📱 +92 349 4348139</textarea>
+    </div>
+    <div class="delay-row">
+      <span>⏱ Delay between messages:</span>
+      <input type="number" id="delayMs" value="8000" min="3000" max="60000" step="1000"/>
+      <span>ms (8000 = 8 seconds recommended to avoid being blocked by WhatsApp)</span>
+    </div>
+  </div>
+
+  <!-- Send -->
+  <button class="btn btn-primary" id="sendBtn" onclick="startCampaign()" disabled>
+    🚀 Start WhatsApp Campaign
+  </button>
+  <p id="send-hint" style="text-align:center;font-size:0.8rem;color:#6B7280;margin-top:0.75rem">Please connect WhatsApp in Step 1 first.</p>
+
+  <!-- Progress -->
+  <div class="progress-box" id="progress-card">
+    <h2 style="color:#065F46;font-size:1rem;margin-bottom:0.5rem">📊 Campaign Progress</h2>
+    <div id="progress-label" style="font-size:0.875rem;color:#374151">Waiting to start…</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="s-sent" style="color:#059669">0</div><div class="stat-lbl">Sent</div></div>
+      <div class="stat"><div class="stat-val" id="s-failed" style="color:#DC2626">0</div><div class="stat-lbl">Failed</div></div>
+      <div class="stat"><div class="stat-val" id="s-total" style="color:#065F46">0</div><div class="stat-lbl">Total</div></div>
+    </div>
+    <div class="log" id="log">
+      <span class="info">Campaign log will appear here…</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let csvFile = null;
+  let statusInterval = null;
+
+  // File Upload
+  const zone = document.getElementById('drop-zone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag');
+    const f = e.dataTransfer.files[0];
+    if (f && f.name.endsWith('.csv')) { csvFile = f; document.getElementById('file-status').textContent = '✅ ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)'; }
+  });
+  document.getElementById('csv-input').addEventListener('change', function() {
+    if (this.files[0]) { csvFile = this.files[0]; document.getElementById('file-status').textContent = '✅ ' + csvFile.name + ' (' + (csvFile.size/1024).toFixed(1) + ' KB)'; }
+  });
+
+  // Launch WA
+  async function launchWA() {
+    const btn = document.getElementById('launchBtn');
+    btn.disabled = true;
+    btn.textContent = 'Launching...';
+    try {
+      await fetch('/launch', { method: 'POST' });
+      document.getElementById('closeBtn').style.display = 'inline-flex';
+      setStatus('waiting');
+      if (statusInterval) clearInterval(statusInterval);
+      statusInterval = setInterval(checkStatus, 2000);
+    } catch (e) {
+      alert('Error launching browser: ' + e.message);
+      btn.disabled = false;
+      btn.textContent = '🌐 Open WhatsApp Web';
+    }
+  }
+
+  // Close WA
+  async function closeWA() {
+    await fetch('/close', { method: 'POST' });
+    setStatus('offline');
+    document.getElementById('launchBtn').disabled = false;
+    document.getElementById('launchBtn').textContent = '🌐 Open WhatsApp Web';
+    document.getElementById('closeBtn').style.display = 'none';
+    if (statusInterval) clearInterval(statusInterval);
+  }
+
+  // Check Status
+  async function checkStatus() {
+    try {
+      const res = await fetch('/status');
+      const data = await res.json();
+      if (data.status === 'not_launched') setStatus('offline');
+      else if (data.status === 'waiting_qr') setStatus('waiting');
+      else if (data.status === 'logged_in') {
+        setStatus('online');
+        clearInterval(statusInterval);
+      }
+    } catch (e) {}
+  }
+
+  function setStatus(state) {
+    const el = document.getElementById('wa-status');
+    const btn = document.getElementById('sendBtn');
+    const hint = document.getElementById('send-hint');
+    
+    el.className = 'status-badge ' + state;
+    if (state === 'offline') {
+      el.innerHTML = '<div class="status-dot"></div><span>Browser Offline</span>';
+      btn.disabled = true; hint.style.display = 'block';
+    } else if (state === 'waiting') {
+      el.innerHTML = '<div class="status-dot"></div><span>Waiting for QR Scan...</span>';
+      btn.disabled = true; hint.style.display = 'block'; hint.textContent = 'Scan QR code in the browser window first.';
+    } else if (state === 'online') {
+      el.innerHTML = '<div class="status-dot"></div><span>Ready — Logged In</span>';
+      btn.disabled = false; hint.style.display = 'none';
+    }
+  }
+
+  // Start Campaign
+  async function startCampaign() {
+    if (!csvFile) return alert('Please upload a CSV file with contacts.');
+
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    btn.textContent = '📤 Sending... Please do not touch the opened browser.';
+    document.getElementById('progress-card').style.display = 'block';
+    document.getElementById('log').innerHTML = '';
+
+    const formData = new FormData();
+    formData.append('csv', csvFile);
+    formData.append('messageTemplate', document.getElementById('messageTemplate').value);
+    formData.append('delayMs', document.getElementById('delayMs').value);
+
+    try {
+      const response = await fetch('/send', { method: 'POST', body: formData });
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let sent = 0, failed = 0, total = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop(); // Keep incomplete line in buffer
+        
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          let data;
+          try { data = JSON.parse(line.slice(5)); } catch (e) { continue; }
+          
+          if (data.type === 'start') {
+            total = data.total;
+            document.getElementById('s-total').textContent = total;
+            log('info', `Starting campaign — ${total} contacts found`);
+          } else if (data.type === 'sent') {
+            sent++;
+            document.getElementById('s-sent').textContent = sent;
+            updateProgress(data.index, total);
+            log('sent', `✓ [${data.index}/${data.total}] Sent to: ${data.phone} (${data.name})`);
+          } else if (data.type === 'failed') {
+            failed++;
+            document.getElementById('s-failed').textContent = failed;
+            updateProgress(data.index, total);
+            log('failed', `✗ [${data.index}/${data.total}] Failed: ${data.phone} — ${data.error}`);
+          } else if (data.type === 'skip') {
+            updateProgress(data.index, total);
+            log('skip', `⚡ [${data.index}/${data.total}] Skipped: ${data.name} (${data.reason})`);
+          } else if (data.type === 'done') {
+            log('info', `\n🎉 Campaign complete! Sent: ${data.sent} | Failed: ${data.failed} | Total: ${data.total}`);
+            btn.textContent = '🚀 Campaign Finished';
+            document.getElementById('progress-label').textContent = `Done! ${data.sent} messages sent.`;
+          }
+        }
+      }
+    } catch (e) {
+      alert('Network error during campaign. Check console.');
+      btn.disabled = false;
+      btn.textContent = '🚀 Start WhatsApp Campaign';
+    }
+  }
+
+  function updateProgress(current, total) {
+    const pct = Math.round((current / total) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = `Sending… ${current} of ${total} (${pct}%)`;
+  }
+
+  function log(type, msg) {
+    const logEl = document.getElementById('log');
+    const span = document.createElement('span');
+    span.className = type;
+    span.textContent = msg + '\n';
+    logEl.appendChild(span);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // Initial status check
+  checkStatus();
+</script>
+</body>
+</html>
